@@ -5,13 +5,14 @@ import { GroceryExpenseLogger } from './GroceryExpenseLogger';
 import { MenuManager } from './MenuManager';
 import { BillSplitter } from './BillSplitter';
 import { ComplaintsInbox } from './ComplaintsInbox';
-import { 
-  Users, 
-  ShoppingBag, 
-  Utensils, 
-  Calculator, 
-  MessageSquare, 
-  ShieldCheck, 
+import { ChatPanel } from '../chat/ChatPanel';
+import {
+  Users,
+  ShoppingBag,
+  Utensils,
+  Calculator,
+  MessageSquare,
+  ShieldCheck,
   Calendar,
   ChefHat
 } from 'lucide-react';
@@ -69,7 +70,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Admin Navigation Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-slate-100 p-1 border border-slate-200 rounded-xl grid grid-cols-2 md:grid-cols-5 gap-1 h-auto">
+        <TabsList className="bg-slate-100 p-1 border border-slate-200 rounded-xl grid grid-cols-2 md:grid-cols-6 gap-1 h-auto">
           <TabsTrigger
             value="headcounts"
             className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
@@ -112,6 +113,14 @@ export const AdminDashboard: React.FC = () => {
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping absolute top-1 right-2" />
             )}
           </TabsTrigger>
+
+          <TabsTrigger
+            value="chat"
+            className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+          >
+            <MessageSquare className="w-4 h-4" />
+            Messages
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="headcounts" className="mt-4">
@@ -131,10 +140,14 @@ export const AdminDashboard: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="complaints" className="mt-4">
-          <ComplaintsInbox />
-        </TabsContent>
-      </Tabs>
-
-    </div>
-  );
-};
+                  <ComplaintsInbox />
+                </TabsContent>
+        
+                <TabsContent value="chat" className="mt-4">
+                  <ChatPanel />
+                </TabsContent>
+              </Tabs>
+        
+            </div>
+          );
+        };

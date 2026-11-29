@@ -1,5 +1,6 @@
 import React from 'react';
 import { MessProvider, useMess } from '../context/MessContext';
+import { ChatProvider } from '../context/ChatContext';
 import { Navbar } from '../components/Navbar';
 import { StudentDashboard } from '../components/student/StudentDashboard';
 import { AdminDashboard } from '../components/admin/AdminDashboard';
@@ -83,7 +84,9 @@ const MainContent: React.FC = () => {
 const Index = () => {
   return (
     <MessProvider>
-      <MainContent />
+      <ChatProvider>
+        <MainContent />
+      </ChatProvider>
     </MessProvider>
   );
 };

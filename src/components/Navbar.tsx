@@ -1,6 +1,6 @@
 import React from 'react';
 import { useMess } from '../context/MessContext';
-import { UtensilsCrossed, Shield, User, Calendar as CalendarIcon, Clock, ChevronDown, Sparkles, Bell } from 'lucide-react';
+import { UtensilsCrossed, Shield, User, Calendar as CalendarIcon, Clock, ChevronDown, Sparkles, Bell, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -107,57 +107,64 @@ export const Navbar: React.FC = () => {
 
             {/* If Student Mode: Active Student Selector Dropdown */}
             {currentRole === 'student' ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-9 gap-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800">
-                    <img
-                      src={currentStudent.avatar}
-                      alt={currentStudent.name}
-                      className="w-5 h-5 rounded-full object-cover ring-1 ring-orange-400"
-                    />
-                    <div className="text-left hidden sm:block">
-                      <p className="text-xs font-semibold text-slate-900 leading-none">{currentStudent.name}</p>
-                      <p className="text-[10px] text-slate-500 leading-tight">{currentStudent.roomNo}</p>
-                    </div>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel className="text-xs text-slate-500">
-                    Switch Resident Profile (Demo)
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {students.map((std) => (
-                    <DropdownMenuItem
-                      key={std.id}
-                      onClick={() => setCurrentStudent(std)}
-                      className={`flex items-center gap-3 p-2 cursor-pointer ${
-                        currentStudent.id === std.id ? 'bg-orange-50 font-semibold' : ''
-                      }`}
-                    >
-                      <img
-                        src={std.avatar}
-                        alt={std.name}
-                        className="w-7 h-7 rounded-full object-cover border border-orange-200"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-slate-900 truncate">{std.name}</p>
-                        <p className="text-[10px] text-slate-500">{std.roomNo} • {std.dietaryPref.toUpperCase()}</p>
-                      </div>
-                      {currentStudent.id === std.id && (
-                        <span className="w-2 h-2 rounded-full bg-orange-500" />
-                      )}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              // Admin View Badge
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">
-                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>Mess Admin: Rajesh Kumar</span>
-              </div>
-            )}
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="outline" size="sm" className="h-9 gap-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-800">
+                                <img
+                                  src={currentStudent.avatar}
+                                  alt={currentStudent.name}
+                                  className="w-5 h-5 rounded-full object-cover ring-1 ring-orange-400"
+                                />
+                                <div className="text-left hidden sm:block">
+                                  <p className="text-xs font-semibold text-slate-900 leading-none">{currentStudent.name}</p>
+                                  <p className="text-[10px] text-slate-500 leading-tight">{currentStudent.roomNo}</p>
+                                </div>
+                                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-64">
+                              <DropdownMenuLabel className="text-xs text-slate-500">
+                                Switch Resident Profile (Demo)
+                              </DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              {students.map((std) => (
+                                <DropdownMenuItem
+                                  key={std.id}
+                                  onClick={() => setCurrentStudent(std)}
+                                  className={`flex items-center gap-3 p-2 cursor-pointer ${
+                                    currentStudent.id === std.id ? 'bg-orange-50 font-semibold' : ''
+                                  }`}
+                                >
+                                  <img
+                                    src={std.avatar}
+                                    alt={std.name}
+                                    className="w-7 h-7 rounded-full object-cover border border-orange-200"
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-xs font-medium text-slate-900 truncate">{std.name}</p>
+                                    <p className="text-[10px] text-slate-500">{std.roomNo} • {std.dietaryPref.toUpperCase()}</p>
+                                  </div>
+                                  {currentStudent.id === std.id && (
+                                    <span className="w-2 h-2 rounded-full bg-orange-500" />
+                                  )}
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        ) : (
+                          // Admin View Badge
+                          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">
+                            <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                            <span>Mess Admin: Rajesh Kumar</span>
+                          </div>
+                        )}
+                        {currentRole === 'student' && (
+                                                  <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium relative">
+                                                    <MessageSquare className="w-3.5 h-3.5 text-orange-500" />
+                                                    <span className="font-medium text-orange-600">Messages</span>
+                                                    <Badge className="w-2 h-2 rounded-full bg-rose-500 animate-ping absolute top-1 right-1" />
+                                                  </div>
+                                                )}
 
           </div>
 

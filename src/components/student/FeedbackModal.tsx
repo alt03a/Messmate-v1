@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useMess } from '../../context/MessContext';
+import { useChat } from '../../context/ChatContext';
 import { MealType, MessComplaint } from '../../types/mess';
 import { MessageSquare, Star, Send } from 'lucide-react';
 import {
@@ -23,6 +24,7 @@ interface FeedbackModalProps {
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({ open, onOpenChange }) => {
   const { currentStudent, selectedDate, submitComplaint } = useMess();
+  const { createFeedbackThread } = useChat();
 
   const [category, setCategory] = useState<MessComplaint['category']>('Food Quality');
   const [mealType, setMealType] = useState<MealType>('lunch');
@@ -45,6 +47,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ open, onOpenChange
       description,
       rating,
     });
+
+    // Auto-create a chat thread for this feedback
+    createFeedbackThread(`cmp-${Date.now()}`, subject);
 
     setSubject('');
     setDescription('');

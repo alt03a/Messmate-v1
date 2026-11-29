@@ -98,3 +98,37 @@ export interface MessCutoffConfig {
   };
   fixedMonthlyCost: number; // Maintenance, cook salary, electricity fixed share per student
 }
+
+// ===================== CHAT / MESSAGING =====================
+
+export type ChatType = 'direct' | 'group';
+
+export interface ChatMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: UserRole;
+  senderAvatar?: string;
+  text: string;
+  timestamp: string; // ISO string
+}
+
+export interface ChatThread {
+  id: string;
+  type: ChatType;
+  title: string;
+  /** For direct chats: the student this thread belongs to */
+  studentId?: string;
+  /** For group chats: the hostel block or room grouping key */
+  groupKey?: string;
+  participantIds: string[];
+  participantNames: string[];
+  lastMessage?: string;
+  lastMessageAt?: string;
+  unreadCount: number;
+  createdAt: string;
+  /** Set when the thread was auto-created from a complaint/feedback */
+  complaintId?: string;
+  complaintSubject?: string;
+}

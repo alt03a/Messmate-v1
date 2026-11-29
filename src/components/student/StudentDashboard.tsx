@@ -7,16 +7,17 @@ import { SickMealModal } from './SickMealModal';
 import { VacationRebateModal } from './VacationRebateModal';
 import { BillLedgerTab } from './BillLedgerTab';
 import { FeedbackModal } from './FeedbackModal';
-import { 
-  Utensils, 
-  CalendarDays, 
-  Users, 
-  Receipt, 
-  MessageSquarePlus, 
-  Sparkles, 
-  TrendingUp, 
-  HeartPulse, 
-  ShieldCheck, 
+import { ChatPanel } from '../chat/ChatPanel';
+import {
+  Utensils,
+  CalendarDays,
+  Users,
+  Receipt,
+  MessageSquarePlus,
+  Sparkles,
+  TrendingUp,
+  HeartPulse,
+  ShieldCheck,
   Star,
   CheckCircle2,
   Clock
@@ -92,39 +93,47 @@ export const StudentDashboard: React.FC = () => {
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-slate-100 p-1 border border-slate-200 rounded-xl grid grid-cols-2 md:grid-cols-4 gap-1 h-auto">
-          <TabsTrigger
-            value="toggles"
-            className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
-          >
-            <Utensils className="w-4 h-4" />
-            Today's Attendance
-          </TabsTrigger>
-
-          <TabsTrigger
-            value="menu"
-            className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
-          >
-            <CalendarDays className="w-4 h-4" />
-            Weekly Menu
-          </TabsTrigger>
-
-          <TabsTrigger
-            value="ledger"
-            className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
-          >
-            <Receipt className="w-4 h-4" />
-            Monthly Bill Ledger
-          </TabsTrigger>
-
-          <TabsTrigger
-            value="guest"
-            className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
-          >
-            <Users className="w-4 h-4" />
-            Guest Coupons & Activity
-          </TabsTrigger>
-        </TabsList>
+        <TabsList className="bg-slate-100 p-1 border border-slate-200 rounded-xl grid grid-cols-2 md:grid-cols-5 gap-1 h-auto">
+                  <TabsTrigger
+                    value="toggles"
+                    className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+                  >
+                    <Utensils className="w-4 h-4" />
+                    Today's Attendance
+                  </TabsTrigger>
+        
+                  <TabsTrigger
+                    value="menu"
+                    className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+                  >
+                    <CalendarDays className="w-4 h-4" />
+                    Weekly Menu
+                  </TabsTrigger>
+        
+                  <TabsTrigger
+                    value="ledger"
+                    className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+                  >
+                    <Receipt className="w-4 h-4" />
+                    Monthly Bill Ledger
+                  </TabsTrigger>
+        
+                  <TabsTrigger
+                    value="guest"
+                    className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+                  >
+                    <Users className="w-4 h-4" />
+                    Guest Coupons & Activity
+                  </TabsTrigger>
+        
+                  <TabsTrigger
+                    value="chat"
+                    className="flex items-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+                  >
+                    <MessageSquarePlus className="w-4 h-4" />
+                    Messages
+                  </TabsTrigger>
+                </TabsList>
 
         {/* Tab 1: Daily Attendance Toggles */}
         <TabsContent value="toggles" className="mt-4 space-y-6">
@@ -285,6 +294,11 @@ export const StudentDashboard: React.FC = () => {
             </Card>
 
           </div>
+        </TabsContent>
+
+        {/* Tab 5: Messages (Direct with Admin + Block Group) */}
+        <TabsContent value="chat" className="mt-4">
+          <ChatPanel />
         </TabsContent>
       </Tabs>
 
