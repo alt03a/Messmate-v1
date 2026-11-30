@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -33,54 +33,103 @@ interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: UserProfile | null;
+  memberships: ActiveMembership[];
   membership: ActiveMembership | null;
   role: HostelRole | null;
   loading: boolean;
   authError: string | null;
+  selectMembership: (membershipId: string) => void;
   refreshAccess: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
+
+const validRole = (role: unknown): role is HostelRole =>
+  role === 'owner' || role === 'manager' || role === 'kitchen_staff' || role === 'resident';
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [memberships, setMemberships] = useState<ActiveMembership[]>([]);
   const [membership, setMembership] = useState<ActiveMembership | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const selectedMembershipId = useRef<string | null>(null);
 
   const loadAccess = useCallback(async (activeSession: Session | null) => {
     setSession(activeSession);
     setAuthError(null);
     if (!activeSession?.user) {
+      selectedMembershipId.current = null;
       setProfile(null);
+      setMemberships([]);
       setMembership(null);
       setLoading(false);
       return;
     }
 
     setLoading(true);
-    const [profileResult, membershipResult] = await Promise.all([
-      supabase.from('profiles').select('id,full_name,avatar_path,email,room_no,hostel_block,roll_no,dietary_pref,phone,monthly_deposit').eq('id', activeSession.user.id).maybeSingle(),
-      supabase.from('hostel_memberships').select('id,hostel_id,user_id,role,status,block_name,room_number,resident_code,hostels(name)').eq('user_id', activeSession.user.id).eq('status', 'active').limit(1).maybeSingle(),
+    const [profileResult, privateProfileResult, membershipResult] = await Promise.all([
+      supabase.from('profiles')
+        .select('id,full_name,avatar_path,room_no,hostel_block,roll_no,dietary_pref')
+        .eq('id', activeSession.user.id)
+        .maybeSingle(),
+      supabase.rpc('get_my_private_profile'),
+      supabase.from('hostel_memberships')
+        .select('id,hostel_id,user_id,role,status,block_name,room_number,resident_code,hostels(name)')
+        .eq('user_id', activeSession.user.id)
+        .eq('status', 'active'),
     ]);
 
-    if (profileResult.error || membershipResult.error) {
+    if (profileResult.error || privateProfileResult.error || membershipResult.error) {
       setProfile(null);
+      setMemberships([]);
       setMembership(null);
-      setAuthError(profileResult.error?.message || membershipResult.error?.message || 'Could not load account access.');
-    } else {
-      setProfile(profileResult.data as UserProfile | null);
-      const member = membershipResult.data as unknown as ActiveMembership | null;
-      setMembership(member && ['owner', 'manager', 'kitchen_staff', 'resident'].includes(member.role) ? member : null);
-      if (member && !['owner', 'manager', 'kitchen_staff', 'resident'].includes(member.role)) {
-        setAuthError('Your active hostel membership has an unsupported role.');
-      }
+      setAuthError(profileResult.error?.message || privateProfileResult.error?.message || membershipResult.error?.message || 'Could not load account access.');
+      setLoading(false);
+      return;
     }
+
+    const privateProfile = privateProfileResult.data as {
+      email: string | null;
+      phone: string | null;
+      monthly_deposit: number | null;
+    } | null;
+    const publicProfile = profileResult.data;
+    setProfile(publicProfile ? {
+      ...publicProfile,
+      email: privateProfile?.email || activeSession.user.email || null,
+      phone: privateProfile?.phone || null,
+      monthly_deposit: privateProfile?.monthly_deposit ?? null,
+    } as UserProfile : null);
+
+    const activeMemberships = (membershipResult.data ?? []).filter((row): row is ActiveMembership => validRole(row.role)) as unknown as ActiveMembership[];
+    const unsupportedRoleFound = (membershipResult.data ?? []).some((row) => !validRole(row.role));
+    setMemberships(activeMemberships);
+
+    const selected = activeMemberships.find((item) => item.id === selectedMembershipId.current);
+    if (selected) {
+      setMembership(selected);
+    } else if (activeMemberships.length === 1) {
+      selectedMembershipId.current = activeMemberships[0].id;
+      setMembership(activeMemberships[0]);
+    } else {
+      selectedMembershipId.current = null;
+      setMembership(null);
+    }
+
+    if (unsupportedRoleFound) setAuthError('An active hostel membership has an unsupported role. Contact your hostel owner.');
     setLoading(false);
   }, []);
+
+  const selectMembership = (membershipId: string) => {
+    const selected = memberships.find((item) => item.id === membershipId);
+    if (!selected) return;
+    selectedMembershipId.current = selected.id;
+    setMembership(selected);
+  };
 
   const refreshAccess = useCallback(async () => {
     const { data, error } = await supabase.auth.getSession();
@@ -100,7 +149,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       void loadAccess(data.session);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (active) void loadAccess(nextSession);
+      if (active) queueMicrotask(() => void loadAccess(nextSession));
     });
     return () => {
       active = false;
@@ -121,7 +170,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const role = membership?.role ?? null;
   return (
-    <AuthContext.Provider value={{ session, user: session?.user ?? null, profile, membership, role, loading, authError, refreshAccess, signIn, signOut }}>
+    <AuthContext.Provider value={{ session, user: session?.user ?? null, profile, memberships, membership, role, loading, authError, selectMembership, refreshAccess, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

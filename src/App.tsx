@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Index from './pages/Index';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
+import SelectHostel from './pages/SelectHostel';
 import NotFound from './pages/NotFound';
 import { AuthProvider, rolePath } from './context/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -14,9 +15,11 @@ import { useAuth } from './context/AuthContext';
 const queryClient = new QueryClient();
 
 const HomeRedirect = () => {
-  const { loading, user, role } = useAuth();
+  const { loading, user, role, memberships, membership } = useAuth();
   if (loading) return <main className="min-h-screen grid place-items-center">Restoring session…</main>;
-  if (!user || !role) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (memberships.length > 1 && !membership) return <Navigate to="/select-hostel" replace />;
+  if (!role) return <Navigate to="/login" replace />;
   return <Navigate to={rolePath(role)} replace />;
 };
 
@@ -30,6 +33,7 @@ const App = () => (
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/select-hostel" element={<SelectHostel />} />
             <Route element={<ProtectedRoute allowedRoles={['owner']} />}><Route path="/owner" element={<Index />} /></Route>
             <Route element={<ProtectedRoute allowedRoles={['manager']} />}><Route path="/manager" element={<Index />} /></Route>
             <Route element={<ProtectedRoute allowedRoles={['kitchen_staff']} />}><Route path="/kitchen" element={<Index />} /></Route>

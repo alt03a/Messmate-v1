@@ -8,13 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const Login: React.FC = () => {
-  const { signIn, role, loading, user, authError } = useAuth();
+  const { signIn, role, loading, user, memberships, authError } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (!loading && user && role) return <Navigate to={rolePath(role)} replace />;
+  if (!loading && user && memberships.length > 1) return <Navigate to="/select-hostel" replace />;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();

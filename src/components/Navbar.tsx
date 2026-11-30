@@ -2,6 +2,7 @@ import React from 'react';
 import { UtensilsCrossed, Calendar as CalendarIcon, Clock, LogOut, ChevronDown } from 'lucide-react';
 import { useMess } from '../context/MessContext';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -11,7 +12,8 @@ const roleLabel = { owner: 'Owner', manager: 'Manager', kitchen_staff: 'Kitchen 
 
 export const Navbar: React.FC = () => {
   const { selectedDate, setSelectedDate } = useMess();
-  const { user, profile, membership, signOut } = useAuth();
+  const { user, profile, memberships, membership, signOut } = useAuth();
+  const navigate = useNavigate();
   const name = profile?.full_name || user?.email || 'MessMate user';
 
   return (
@@ -47,6 +49,7 @@ export const Navbar: React.FC = () => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="Account menu" className="h-9 w-9 rounded-xl border-slate-200"><ChevronDown className="w-4 h-4" /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                {memberships.length > 1 && <DropdownMenuItem onClick={() => navigate('/select-hostel', { state: { switch: true } })}>Switch hostel</DropdownMenuItem>}
                 <DropdownMenuItem onClick={() => void signOut()} className="text-rose-700 focus:text-rose-700"><LogOut className="w-4 h-4 mr-2" />Sign out</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
