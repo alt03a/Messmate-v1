@@ -1,12 +1,24 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { Toaster } from '@/components/ui/toaster';
+import { Toaster as Sonner } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Index from './pages/Index';
+import Login from './pages/Login';
+import AuthCallback from './pages/AuthCallback';
+import NotFound from './pages/NotFound';
+import { AuthProvider, rolePath } from './context/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { useAuth } from './context/AuthContext';
 
 const queryClient = new QueryClient();
+
+const HomeRedirect = () => {
+  const { loading, user, role } = useAuth();
+  if (loading) return <main className="min-h-screen grid place-items-center">Restoring session…</main>;
+  if (!user || !role) return <Navigate to="/login" replace />;
+  return <Navigate to={rolePath(role)} replace />;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -14,11 +26,18 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route element={<ProtectedRoute allowedRoles={['owner']} />}><Route path="/owner" element={<Index />} /></Route>
+            <Route element={<ProtectedRoute allowedRoles={['manager']} />}><Route path="/manager" element={<Index />} /></Route>
+            <Route element={<ProtectedRoute allowedRoles={['kitchen_staff']} />}><Route path="/kitchen" element={<Index />} /></Route>
+            <Route element={<ProtectedRoute allowedRoles={['resident']} />}><Route path="/resident" element={<Index />} /></Route>
+            <Route path="/" element={<HomeRedirect />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

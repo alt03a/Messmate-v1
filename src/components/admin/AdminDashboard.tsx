@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useMess } from '../../context/MessContext';
+import { useAuth } from '../../context/AuthContext';
+import { InviteMember } from './InviteMember';
 import { HeadcountOverview } from './HeadcountOverview';
 import { GroceryExpenseLogger } from './GroceryExpenseLogger';
 import { MenuManager } from './MenuManager';
@@ -22,6 +24,8 @@ import { Input } from '@/components/ui/input';
 
 export const AdminDashboard: React.FC = () => {
   const { selectedDate, setSelectedDate, complaints, groceryExpenses, students } = useMess();
+  const { role } = useAuth();
+  const canManageFinances = role === 'owner' || role === 'manager';
   const [activeTab, setActiveTab] = useState<string>('headcounts');
 
   const pendingComplaints = complaints.filter(c => c.status === 'pending').length;
@@ -79,13 +83,13 @@ export const AdminDashboard: React.FC = () => {
             Daily Headcounts
           </TabsTrigger>
 
-          <TabsTrigger
+          {canManageFinances && <TabsTrigger
             value="groceries"
             className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
           >
             <ShoppingBag className="w-4 h-4" />
             Grocery Expenses
-          </TabsTrigger>
+          </TabsTrigger>}
 
           <TabsTrigger
             value="menu"
@@ -95,13 +99,21 @@ export const AdminDashboard: React.FC = () => {
             7-Day Menu Editor
           </TabsTrigger>
 
-          <TabsTrigger
+          {canManageFinances && <TabsTrigger
             value="bills"
             className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
           >
             <Calculator className="w-4 h-4" />
             Bill Splitter
-          </TabsTrigger>
+          </TabsTrigger>}
+
+          {role === 'owner' && <TabsTrigger
+            value="invite"
+            className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
+          >
+            <Users className="w-4 h-4" />
+            Invite members
+          </TabsTrigger>}
 
           <TabsTrigger
             value="complaints"
@@ -127,17 +139,21 @@ export const AdminDashboard: React.FC = () => {
           <HeadcountOverview />
         </TabsContent>
 
-        <TabsContent value="groceries" className="mt-4">
+        {canManageFinances && <TabsContent value="groceries" className="mt-4">
           <GroceryExpenseLogger />
-        </TabsContent>
+        </TabsContent>}
 
         <TabsContent value="menu" className="mt-4">
           <MenuManager />
         </TabsContent>
 
-        <TabsContent value="bills" className="mt-4">
+        {canManageFinances && <TabsContent value="bills" className="mt-4">
           <BillSplitter />
-        </TabsContent>
+        </TabsContent>}
+
+        {role === 'owner' && <TabsContent value="invite" className="mt-4">
+          <InviteMember />
+        </TabsContent>}
 
         <TabsContent value="complaints" className="mt-4">
                   <ComplaintsInbox />

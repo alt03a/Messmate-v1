@@ -19,10 +19,10 @@ import {
   INITIAL_CUTOFF_CONFIG 
 } from '../data/mockData';
 import { toast } from 'sonner';
+import { useAuth } from './AuthContext';
 
 interface MessContextType {
   currentRole: UserRole;
-  setCurrentRole: (role: UserRole) => void;
   students: StudentProfile[];
   currentStudent: StudentProfile;
   setCurrentStudent: (student: StudentProfile) => void;
@@ -85,9 +85,22 @@ const getTodayString = () => {
 };
 
 export const MessProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentRole, setCurrentRole] = useState<UserRole>('student');
-  const [students] = useState<StudentProfile[]>(INITIAL_STUDENTS);
-  const [currentStudent, setCurrentStudent] = useState<StudentProfile>(INITIAL_STUDENTS[0]);
+  const { user, profile, membership } = useAuth();
+  const currentRole: UserRole = membership?.role === 'resident' ? 'student' : 'admin';
+  const students = INITIAL_STUDENTS;
+  const currentStudent: StudentProfile = {
+    id: user?.id ?? '',
+    name: profile?.full_name || user?.email || '',
+    roomNo: membership?.room_number || profile?.room_no || '',
+    hostelBlock: membership?.block_name || profile?.hostel_block || membership?.hostel?.name || '',
+    rollNo: membership?.resident_code || profile?.roll_no || '',
+    email: profile?.email || user?.email || '',
+    avatar: profile?.avatar_path || '',
+    dietaryPref: profile?.dietary_pref || 'veg',
+    phone: profile?.phone || '',
+    monthlyDeposit: profile?.monthly_deposit ?? 4500,
+  };
+  const setCurrentStudent = (_student: StudentProfile) => undefined;
   const [selectedDate, setSelectedDate] = useState<string>(getTodayString());
   
   // Local storage backed state
@@ -384,7 +397,6 @@ export const MessProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <MessContext.Provider
       value={{
         currentRole,
-        setCurrentRole,
         students,
         currentStudent,
         setCurrentStudent,
