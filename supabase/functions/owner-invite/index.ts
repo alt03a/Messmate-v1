@@ -20,9 +20,25 @@ serve(async (req) => {
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const appUrl = Deno.env.get("MESSMATE_APP_URL");
-  if (!supabaseUrl || !serviceKey || !anonKey || !appUrl) {
-    console.error("[owner-invite] Required server configuration is missing");
+  if (!appUrl) {
+    console.error("[owner-invite] MESSMATE_APP_URL is not configured");
+    return new Response("Invitation service configuration error: MESSMATE_APP_URL is missing", { status: 503, headers: corsHeaders });
+  }
+  if (!supabaseUrl || !serviceKey || !anonKey) {
+    console.error("[owner-invite] Required Supabase server configuration is missing");
     return new Response("Invitation service is not configured", { status: 503, headers: corsHeaders });
+  }
+
+  let appOrigin: string;
+  try {
+    const configuredUrl = new URL(appUrl);
+    if (configuredUrl.protocol !== "https:" || configuredUrl.username || configuredUrl.password || configuredUrl.hostname === "localhost" || configuredUrl.hostname === "127.0.0.1") {
+      throw new Error("MESSMATE_APP_URL must be a public HTTPS application URL");
+    }
+    appOrigin = configuredUrl.origin;
+  } catch {
+    console.error("[owner-invite] MESSMATE_APP_URL is invalid");
+    return new Response("Invitation service configuration error: MESSMATE_APP_URL must be a valid public HTTPS URL", { status: 503, headers: corsHeaders });
   }
 
   let auditId: string | null = null;
@@ -34,7 +50,6 @@ serve(async (req) => {
   };
 
   try {
-    const appOrigin = new URL(appUrl).origin;
     admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     if (authError || !authData.user) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
