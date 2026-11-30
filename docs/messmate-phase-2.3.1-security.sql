@@ -2,7 +2,7 @@ BEGIN;
 
 -- Keep the existing row-level policies, but replace table-wide profile reads
 -- with grants for non-sensitive directory fields only.
-REVOKE SELECT ON TABLE public.profiles FROM authenticated, anon;
+REVOKE ALL ON TABLE public.profiles FROM authenticated, anon;
 GRANT SELECT (
   id,
   full_name,
@@ -14,6 +14,20 @@ GRANT SELECT (
   created_at,
   updated_at
 ) ON TABLE public.profiles TO authenticated;
+
+-- Reset the reviewed application-table grants to the operations already
+-- allowed by their RLS policies. No anonymous access is required.
+REVOKE ALL ON TABLE public.hostels, public.hostel_memberships, public.service_sessions,
+  public.menu_items, public.meal_selections FROM authenticated, anon;
+GRANT SELECT, UPDATE ON TABLE public.hostels TO authenticated;
+GRANT SELECT ON TABLE public.hostel_memberships TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.service_sessions TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.menu_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.meal_selections TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.profiles, public.hostels,
+  public.hostel_memberships, public.service_sessions, public.menu_items,
+  public.meal_selections TO service_role;
 
 -- A user may read their own contact and deposit details, but no client can
 -- query these columns directly from the profiles table.

@@ -26,9 +26,9 @@ serve(async (req) => {
   }
 
   let auditId: string | null = null;
-  let admin: ReturnType<typeof createClient>;
+  let admin: ReturnType<typeof createClient> | null = null;
   const finishAudit = async (status: "sent" | "failed") => {
-    if (!auditId) return;
+    if (!auditId || !admin) return;
     const { error } = await admin.from("hostel_invite_audit").update({ status }).eq("id", auditId);
     if (error) console.error("[owner-invite] Audit status update failed", { auditId, message: error.message });
   };
