@@ -4,6 +4,7 @@ import { UtensilsCrossed, Mail, LockKeyhole, ArrowRight } from 'lucide-react';
 import { useAuth, rolePath } from '@/context/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -31,7 +32,8 @@ const Login: React.FC = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#fff8ef] px-4 py-10 flex items-center justify-center">
+    <main className="relative min-h-screen bg-[#fff8ef] px-4 py-10 flex items-center justify-center">
+      <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6"><ThemeToggle /></div>
       <div className="w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl shadow-orange-950/10 grid md:grid-cols-[1.05fr_.95fr]">
         <section className="hidden md:flex relative flex-col justify-between bg-orange-600 p-10 text-white overflow-hidden">
           <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[40px] border-white/10" />

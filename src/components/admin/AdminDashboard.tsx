@@ -74,7 +74,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Admin Navigation Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-slate-100 p-1 border border-slate-200 rounded-xl grid grid-cols-2 md:grid-cols-6 gap-1 h-auto">
+        <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-1">
           <TabsTrigger
             value="headcounts"
             className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 const roleLabel = { owner: 'Owner', manager: 'Manager', kitchen_staff: 'Kitchen Staff', resident: 'Resident' };
@@ -42,6 +43,7 @@ export const Navbar: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <Input type="date" value={selectedDate} onChange={(e) => e.target.value && setSelectedDate(e.target.value)} className="h-8 w-28 text-xs bg-slate-50 border-slate-200 lg:hidden" />
+            <ThemeToggle />
             <div className="hidden sm:block text-right">
               <p className="text-xs font-semibold text-slate-900 max-w-40 truncate">{name}</p>
               <p className="text-[10px] text-slate-500">{membership?.role ? roleLabel[membership.role] : 'No active hostel membership'}</p>
