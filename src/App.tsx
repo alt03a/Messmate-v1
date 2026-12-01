@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Index from './pages/Index';
 import Login from './pages/Login';
+import Signup from './pages/Signup';
 import AuthCallback from './pages/AuthCallback';
 import SelectHostel from './pages/SelectHostel';
 import NotFound from './pages/NotFound';
@@ -32,6 +33,8 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/login/:role" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/select-hostel" element={<SelectHostel />} />
             <Route element={<ProtectedRoute allowedRoles={['owner']} />}><Route path="/owner" element={<Index />} /></Route>

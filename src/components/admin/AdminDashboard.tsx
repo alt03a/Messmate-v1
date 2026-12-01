@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useMess } from '../../context/MessContext';
 import { useAuth } from '../../context/AuthContext';
-import { InviteMember } from './InviteMember';
+import { AssignMember } from './AssignMember';
 import { HeadcountOverview } from './HeadcountOverview';
 import { GroceryExpenseLogger } from './GroceryExpenseLogger';
 import { MenuManager } from './MenuManager';
@@ -108,11 +108,11 @@ export const AdminDashboard: React.FC = () => {
           </TabsTrigger>}
 
           {role === 'owner' && <TabsTrigger
-            value="invite"
+            value="members"
             className="flex items-center justify-center gap-2 text-xs font-bold py-2 data-[state=active]:bg-white data-[state=active]:text-orange-600 data-[state=active]:shadow-sm rounded-lg"
           >
             <Users className="w-4 h-4" />
-            Invite members
+            Add members
           </TabsTrigger>}
 
           <TabsTrigger
@@ -151,8 +151,8 @@ export const AdminDashboard: React.FC = () => {
           <BillSplitter />
         </TabsContent>}
 
-        {role === 'owner' && <TabsContent value="invite" className="mt-4">
-          <InviteMember />
+        {role === 'owner' && <TabsContent value="members" className="mt-4">
+          <AssignMember />
         </TabsContent>}
 
         <TabsContent value="complaints" className="mt-4">
